@@ -9806,7 +9806,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
   function dapatKoin(n) {
     n = Math.round(n * (1 + (buff().koin || 0)));
     P.koin += n; angkaDamage(P.x, 2.6, P.z, '+' + n + ' 🪙', 'koin'); sfx('koin');
-    if (!petunjukToko) { petunjukToko = true; $('dialog-nama').textContent = 'Koin!'; $('dialog-teks').textContent = 'Belanjakan koinmu di Pandai Besi atau Penjual Ramuan di pasar kota (tombol 🏰 untuk pulang). Skin dan perlengkapan ada di tombol 🎒.'; tampil('dialog', true); clearTimeout(bicara.t); bicara.t = setTimeout(function () { tampil('dialog', false); }, 6000); }
+    if (!petunjukToko) { petunjukToko = true; dialogKecil(true); $('dialog-nama').textContent = 'Koin!'; $('dialog-teks').textContent = 'Belanjakan koinmu di Pandai Besi atau Penjual Ramuan di pasar kota (tombol 🏰 untuk pulang). Skin dan perlengkapan ada di tombol 🎒.'; tampil('dialog', true); clearTimeout(bicara.t); bicara.t = setTimeout(function () { tampil('dialog', false); }, 6000); }
     if (waktu - tSimpan > 4) { tSimpan = waktu; simpanProgres(); }
   }
   function ambilBarang(ob) {
@@ -10209,9 +10209,9 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     if (!bos && t.vox === 'lizard') for (var k = 0; k < 2; k++) { var kw = { x: tmp.x + (k ? 3.5 : -3.5), z: tmp.z + rnd(-3, 3) }; luarKota(kw); lahirkan(tipeLizard(), kw.x, kw.z, false, false, null); }
     return u;
   }
-  // semua monster dibuat BESAR kali lipat (tubuh, jangkauan pukul, dan badan yang bisa dipukul)
-  var BESAR = 4, BESAR_HEWAN = 2;   // hewan tunggangan dan peliharaan
-  function perbesarTipe(t) { if (t.besar || t.samar) return t; /* penyamar gunung/istana sudah sebesar bangunan */ var u = {}, k; for (k in t) u[k] = t[k]; u.ukuran = (t.ukuran || 1) * BESAR; if (t.badan) u.badan = t.badan * BESAR; u.besar = BESAR; return u; }
+  // monster dibesarkan sedikit, bos lebih besar (tubuh, jangkauan pukul, dan badan yang bisa dipukul)
+  var BESAR = 1.4, BESAR_BOS = 2.4, BESAR_HEWAN = 2;   // hewan tunggangan dan peliharaan
+  function perbesarTipe(t) { if (t.besar || t.samar) return t; /* penyamar gunung/istana sudah sebesar bangunan */ var u = {}, k; for (k in t) u[k] = t[k]; var f = t.bos ? BESAR_BOS : BESAR; u.ukuran = (t.ukuran || 1) * f; if (t.badan) u.badan = t.badan * f; u.besar = f; return u; }
   function lahirkan(t, x, z, bos, elit, ops) {
     var skala = 1 + (P.lv - 1) * 0.12 + (tahap - 1) * 0.25, lair = !!(ops && ops.lair);
     var hk = bos ? (lair ? multBos * (1 + (P.lv - 1) * 0.1) : multBos) : skala; if (!t.samar && t.ss == null) hk *= KERAS_HP;
@@ -10519,6 +10519,9 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     var kk_ = $('koin'); if (kk_) kk_.textContent = '🪙 ' + P.koin; var rn_ = $('rm-n'); if (rn_) rn_.textContent = jmlRamuan('rm-nyawa'); var rn2_ = $('rm-n2'), rn3_ = $('rm-n3'); if (rn2_) rn2_.textContent = jmlRamuan('rm-energi'); if (rn3_) rn3_.textContent = jmlRamuan('rm-kuat'); var bd_ = $('bidik'); if (bd_) bd_.style.opacity = senjataAktif === 'busur' ? 0.95 : 0.4;
   }
   function tampil(id, ya) { $(id).classList[ya ? 'remove' : 'add']('sembunyi'); }
+  // petunjuk (tips) dibuat kecil di atas layar supaya tidak menutupi permainan; obrolan warga tetap kotak besar di bawah
+  function dialogKecil(ya) { $('dialog').classList.toggle('kecil', ya); }
+  (function () { var st = document.createElement('style'); st.textContent = '#dialog.kecil{left:50%;right:auto;top:50px;bottom:auto;transform:translateX(-50%);width:max-content;max-width:min(290px,42vw);padding:4px 10px;font-size:11px;line-height:1.3;text-align:center;border-radius:9px;background:rgba(10,14,25,.7);pointer-events:none}#dialog.kecil b{display:inline;margin:0 4px 0 0}'; document.head.appendChild(st); })();
   var online = true; try { online = localStorage.getItem('niko-rpg-online') !== '0'; } catch (e) { }
   function kirimSkor() { if (!online || modeAktif === 'mabar') return; try { console.log('NIKO_SKOR:' + Math.max(0, Math.floor(skor))); } catch (e) { } }
 
@@ -11097,7 +11100,7 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
       else { healCd = 20; P.hp = P.hpMax; P.en = P.enMax; partikel(P.x, 1.5, P.z, 20, 0x9dff9d); gelombang(P.x, P.z, 4, 0x9dff9d); sfx('naik'); teks = 'Semoga cahaya melindungimu. Nyawa dan energimu pulih sepenuhnya!'; }
     } else if (o.mode) teks = o.mode === 'lawan' || o.mode === 'siaga' ? 'Mundur, petualang! Ada monster!' : 'Jangan sekarang!! Ada monster!';
     else { teks = o.dialog[o.di % o.dialog.length]; o.di++; o.diamT = 5; }
-    $('dialog-nama').textContent = nama; $('dialog-teks').textContent = teks; tampil('dialog', true); clearTimeout(bicara.t); bicara.t = setTimeout(function () { tampil('dialog', false); }, 4500); perbaruiHud();
+    dialogKecil(false); $('dialog-nama').textContent = nama; $('dialog-teks').textContent = teks; tampil('dialog', true); clearTimeout(bicara.t); bicara.t = setTimeout(function () { tampil('dialog', false); }, 4500); perbaruiHud();
   }
 
   function bonusKrit() { return { busur: 15, tombak: 18, belati: 14, tongkat: 6, tinju: 8 }[senjataAktif] || 0; }
@@ -11164,14 +11167,47 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     var no = (2 * k - 1) * (2 * k - 1) - 1 + pos, n = urutBos.length, h = n >> 1;
     return no < n ? no : h + (no - n) % (n - h);
   }
+  // jumlah bos per pulau: induk (5.000 m) 20, sedang (2.500 m) 10, kecil (1.500 m) 7. Bos laut lepas tidak dihitung.
+  var JATAH_BOS = { induk: 20, sedang: 10, kecil: 7 }, pilihanPulau = {};
+  function pulauDi(x, z) {
+    if (Math.hypot(x, z) < PULAU_R0 * 1.3) return { id: 'induk', x: 0, z: 0, r: PULAU_R0, jatah: JATAH_BOS.induk };
+    var ci = Math.round(x / PULAU_SEL), cj = Math.round(z / PULAU_SEL), i, j, q;
+    for (i = ci - 1; i <= ci + 1; i++) for (j = cj - 1; j <= cj + 1; j++) { q = pulauSel(i, j); if (q && Math.hypot(x - q.x, z - q.z) < q.r * 1.3) return { id: i + ',' + j, x: q.x, z: q.z, r: q.r, jatah: q.r > 1000 ? JATAH_BOS.sedang : JATAH_BOS.kecil }; }
+    return null;
+  }
+  // petak yang terpilih di satu pulau: bos bertempat tetap dan danau dulu, sisanya yang paling berjauhan
+  function petakTerpilih(pl) {
+    if (pl.id in pilihanPulau) return pilihanPulau[pl.id];
+    var calon = [], pilih = [], R = pl.r * 1.3, u, v, q, i;
+    for (u = petakBos(pl.x - R); u <= petakBos(pl.x + R); u++) for (v = petakBos(pl.z - R); v <= petakBos(pl.z + R); v++) {
+      q = calonBos(u + ',' + v); if (!q || !daratKah(q.x, q.z)) continue;
+      var d = pulauDi(q.x, q.z); if (!d || d.id !== pl.id) continue;
+      if (BOS_BARU[q.i].tetap || BOS_BARU[q.i].danau) pilih.push(q); else calon.push(q);
+    }
+    if (!pilih.length && calon.length) { calon.sort(function (a, b) { return Math.hypot(a.x - pl.x, a.z - pl.z) - Math.hypot(b.x - pl.x, b.z - pl.z); }); pilih.push(calon.shift()); }
+    calon.forEach(function (c) { c.jauh = Math.min.apply(null, pilih.map(function (p) { return Math.hypot(c.x - p.x, c.z - p.z); })); });
+    while (pilih.length < pl.jatah && calon.length) {
+      for (q = 0, i = 1; i < calon.length; i++) if (calon[i].jauh > calon[q].jauh) q = i;
+      var t = calon.splice(q, 1)[0]; pilih.push(t);
+      calon.forEach(function (c) { c.jauh = Math.min(c.jauh, Math.hypot(c.x - t.x, c.z - t.z)); });
+    }
+    var set = {}; pilih.slice(0, pl.jatah).forEach(function (p) { set[p.kunci] = 1; });
+    return (pilihanPulau[pl.id] = set);
+  }
   function tempatBos(kunci) {
-    if (posBenih !== dunSeed) { posBos = {}; posBenih = dunSeed; }
+    if (posBenih !== dunSeed) { posBos = {}; pilihanPulau = {}; posBenih = dunSeed; }
     if (kunci in posBos) return posBos[kunci];
+    var q = calonBos(kunci);
+    if (q && daratKah(q.x, q.z)) { var pl = pulauDi(q.x, q.z); if (pl && !petakTerpilih(pl)[kunci]) q = null; }
+    return (posBos[kunci] = q);
+  }
+  // letak bos yang mungkin di satu petak (sebelum dibatasi jatah pulau)
+  function calonBos(kunci) {
     var q = kunci.split(','), u = +q[0], v = +q[1];
-    if (!u && !v) return (posBos[kunci] = null);
-    for (var t_ = 0; t_ < BOS_BARU.length; t_++) if (BOS_BARU[t_].tetap === kunci) return (posBos[kunci] = { x: BOS_BARU[t_].di[0], z: BOS_BARU[t_].di[1], i: t_, kunci: kunci });   // 4 bos langit & iblis: tempat tetap
+    if (!u && !v) return null;
+    for (var t_ = 0; t_ < BOS_BARU.length; t_++) if (BOS_BARU[t_].tetap === kunci) return { x: BOS_BARU[t_].di[0], z: BOS_BARU[t_].di[1], i: t_, kunci: kunci };   // 4 bos langit & iblis: tempat tetap
     var dn = danauPetak(u, v);
-    if (dn) return (posBos[kunci] = { x: dn.x, z: dn.z, i: BOS_BARU.map(function (b) { return b.nama; }).indexOf(dn.bos), kunci: kunci });
+    if (dn) return { x: dn.x, z: dn.z, i: BOS_BARU.map(function (b) { return b.nama; }).indexOf(dn.bos), kunci: kunci };
     var h = hash2(u * 31 + 17 + (dunSeed % 1000), v * 37 + 29), jarakAcak = PETAK_BOS * 0.36, n, x, z;
     var x0 = u * PETAK_BOS + ((h % 1000) / 999 - 0.5) * jarakAcak, z0 = v * PETAK_BOS + (((h >>> 10) % 1000) / 999 - 0.5) * jarakAcak;
     for (n = 0; n < 10; n++) {
@@ -11181,12 +11217,12 @@ function buildSkinnedGeo(voxelMap, boneIndexMap) {
     if (dekatPohon(x, z, 30)) { var pn = tempatPohon(), sd = Math.atan2(z - pn.z, x - pn.x); x = Math.round(pn.x + Math.cos(sd) * (R_POHON + 34)); z = Math.round(pn.z + Math.sin(sd) * (R_POHON + 34)); }
     if (!daratKah(x, z, 60)) {   // di laut lepas: sesekali ada Raja Kraken atau Leviathan
       var hl = hash2(u * 19 + 3, v * 23 + 11), nm = (hl >>> 5) & 1 ? 'Leviathan' : 'Raja Kraken';
-      if (sdPulau(x, z) < -260 && sdPulau(x, z) > -900 && hl % 5 === 0) return (posBos[kunci] = { x: x, z: z, i: BOS_BARU.map(function (b) { return b.nama; }).indexOf(nm), kunci: kunci });
-      return (posBos[kunci] = null);
+      if (sdPulau(x, z) < -260 && sdPulau(x, z) > -900 && hl % 5 === 0) return { x: x, z: z, i: BOS_BARU.map(function (b) { return b.nama; }).indexOf(nm), kunci: kunci };
+      return null;
     }
     var no = jenisPetak(u, v), i = urutBos[no];
     if (BOS_BARU[i].voxel === 'hidra' && biomDi(x, z) !== 'rawa') i = urutBos[(no + 1) % urutBos.length];   // Hydra hanya di rawa
-    return (posBos[kunci] = { x: x, z: z, i: i, kunci: kunci });
+    return { x: x, z: z, i: i, kunci: kunci };
   }
   // panggil fn untuk setiap bos yang petaknya berada dalam radius (petak) dari titik x,z
   function bosSekitar(x, z, petak, fn) {
@@ -12380,7 +12416,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
   function tutorial() {
     try { if (localStorage.getItem('niko-rpg-tuto')) return; localStorage.setItem('niko-rpg-tuto', '1'); } catch (e) { return; }
     ['Selamat datang! Geser layar kiri untuk berjalan, tombol ⚔ Serang untuk menyerang.', 'Stamina (bar hijau) terkuras saat menyerang dan menghindar, jadi atur ritme seranganmu.', 'Bicara dengan Tetua Desa 💬 untuk memulai misi. Toko, guild, dan penyembuh ada di kota.', 'Di luar kota ada gerbang bercahaya: itu pintu Dungeon dengan 5 tingkat kesulitan. Kalahkan bosnya untuk jarahan besar!'].forEach(function (tk, i) {
-      setTimeout(function () { if (status !== 'MAIN' || mabar) return; $('dialog-nama').textContent = '💡 Tips'; $('dialog-teks').textContent = tk; tampil('dialog', true); clearTimeout(bicara.t); bicara.t = setTimeout(function () { tampil('dialog', false); }, 5000); }, 3000 + i * 6000);
+      setTimeout(function () { if (status !== 'MAIN' || mabar) return; dialogKecil(true); $('dialog-nama').textContent = '💡 Tips'; $('dialog-teks').textContent = tk; tampil('dialog', true); clearTimeout(bicara.t); bicara.t = setTimeout(function () { tampil('dialog', false); }, 5000); }, 3000 + i * 6000);
     });
   }
   function terapkanSetel() {
@@ -14768,6 +14804,59 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     $('layar-jeda').style.cssText += ';overflow-y:auto;justify-content:safe center;touch-action:pan-y';
   })();
 
+  // ---------- cek in 7 hari: sekali seumur HP (tidak berulang), satu hadiah per hari, tidak hangus kalau bolong ----------
+  var CEKIN_KOIN = [1000, 1000, 1000, 1200, 1200, 1500], CEKIN_GANTI = 3000, KUNCI_CEKIN = 'niko-rpg-cekin';
+  function cekinHariIni() { var d = new Date(), b = d.getMonth() + 1, t = d.getDate(); return d.getFullYear() + '-' + (b < 10 ? '0' : '') + b + '-' + (t < 10 ? '0' : '') + t; }
+  function cekinData() { try { var v = JSON.parse(localStorage.getItem(KUNCI_CEKIN) || '{}'); return { n: Math.min(7, Math.max(0, v.n | 0)), tgl: String(v.tgl || '') }; } catch (e) { return { n: 0, tgl: '' }; } }
+  function cekinSiap() { var v = cekinData(); return v.n < 7 && cekinHariIni() > v.tgl; }   // tanggal HP dimundurkan tidak membuka hadiah lagi
+  function senjataEmas() {
+    var l = DAFTAR.filter(function (b) { return b.jenis === 'senjata' && b.langka === 'legenda' && b.untuk === senjataDasar && !(b.dev && !b.bos) && !punya(b.id); });
+    return l.length ? l[Math.floor(Math.random() * l.length)] : null;
+  }
+  function klaimCekin() {
+    if (!P || modeAktif === 'harian') return 'Cek in tidak bisa di tantangan harian.';
+    if (cekinData().n >= 7) return 'Semua hadiah cek in sudah diambil.';
+    if (!cekinSiap()) return 'Sudah cek in hari ini. Kembali besok.';
+    var s = cekinData(), pesan, it = s.n === 6 ? senjataEmas() : null;
+    if (it) { if (tasPenuh(it.id) || !tambahTas(it.id, 1)) return 'Tas penuh. Kosongkan 1 tempat lalu ambil lagi.'; pesan = '🎁 Dapat ' + it.nama + ' (' + LANGKA[it.langka].nama + ')! Pakai lewat tas 🎒.'; }
+    else { var k = s.n === 6 ? CEKIN_GANTI : CEKIN_KOIN[s.n]; P.koin += k; pesan = '🎁 Dapat ' + k + ' koin!' + (s.n === 6 ? ' (semua senjata emas kelasmu sudah punya)' : ''); }
+    try { localStorage.setItem(KUNCI_CEKIN, JSON.stringify({ n: s.n + 1, tgl: cekinHariIni() })); } catch (e) { }
+    sfx('naik'); simpanSemua(); perbaruiHud(); return pesan;
+  }
+  function bukaCekin() {
+    if (kol || !P || status !== 'MAIN') return;
+    status = 'MENU'; masuk.x = masuk.y = 0; masuk.serang = false;
+    var l = dom('div', 'layar'); l.id = 'layar-cekin'; l.style.cssText = 'z-index:61;background:rgba(10,12,28,.96);justify-content:safe center;overflow-y:auto;touch-action:pan-y;pointer-events:auto;gap:10px;padding:8px';
+    function gambar(pesan) {
+      var s = cekinData(), siap = cekinSiap(), i, hari = siap ? s.n : s.n - 1;   // hari yang sedang/baru diambil
+      l.innerHTML = '<h1 style="margin:0;font-size:22px">📅 Cek In 7 Hari</h1>';
+      var baris = document.createElement('div'); baris.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%';
+      for (i = 0; i < 7; i++) {
+        var sudah = i < hari || (i === hari && !siap), kini = i === hari && siap, k = document.createElement('div');
+        k.style.cssText = 'width:78px;padding:8px 2px;border-radius:10px;text-align:center;font-weight:800;font-size:12px;border:2px solid ' + (kini ? '#fde047' : 'rgba(255,255,255,.25)') + ';background:' + (sudah ? '#065f46' : i === 6 ? '#854d0e' : '#1f2450');
+        k.innerHTML = 'Hari ' + (i + 1) + '<div style="font-size:22px;line-height:30px">' + (sudah ? '✔' : i === 6 ? '⚔️' : '🪙') + '</div>' + (i === 6 ? 'Senjata emas' : CEKIN_KOIN[i]);
+        baris.appendChild(k);
+      }
+      l.appendChild(baris);
+      var t = document.createElement('p'); t.id = 'cekin-pesan'; t.style.cssText = 'margin:0;text-align:center;font-weight:800;color:#fde68a;font-size:13px'; t.textContent = pesan || (siap ? 'Hadiah hari ini siap diambil.' : s.n >= 7 ? 'Semua hadiah 7 hari sudah diambil.' : 'Sudah diambil. Kembali besok.'); l.appendChild(t);
+      var d = document.createElement('div'); d.style.cssText = 'display:flex;gap:10px'; l.appendChild(d);
+      function tombol(id, teks, warna, aksi) { var b = document.createElement('button'); b.id = id; b.textContent = teks; b.style.cssText = 'padding:11px 26px;border:2px solid #fff;border-radius:12px;color:#fff;font-weight:800;font-size:15px;touch-action:manipulation;background:' + warna; b.onclick = aksi; d.appendChild(b); }
+      if (siap) tombol('btn-cekin-ambil', 'AMBIL', '#047857', function () { gambar(klaimCekin()); });
+      tombol('btn-cekin-x', 'TUTUP', '#b91c1c', function () { sfx('klik'); l.remove(); status = 'MAIN'; terakhir = performance.now(); });
+    }
+    gambar(); kotak.appendChild(l);
+  }
+  // tombol 🎁 hanya muncul kalau hadiah hari ini belum diambil; isinya juga bisa dilihat dari menu jeda
+  (function () {
+    var x = document.createElement('button'); x.id = 'btn-cekin-hud'; x.textContent = '🎁'; x.setAttribute('aria-label', 'Cek in harian');
+    x.style.cssText = 'position:absolute;left:176px;top:164px;width:44px;height:44px;z-index:6;display:none;align-items:center;justify-content:center;font-size:22px;border:2px solid #fde047;border-radius:50%;background:rgba(120,53,15,.85);touch-action:manipulation';
+    x.addEventListener('touchstart', function (ev) { ev.stopPropagation(); }, { passive: true });
+    x.addEventListener('click', function () { sfx('klik'); bukaCekin(); }); kotak.appendChild(x);
+    setInterval(function () { x.style.display = status === 'MAIN' && !kol && !petaBesar && modeAktif !== 'harian' && cekinSiap() ? 'flex' : 'none'; }, 300);
+    var b = document.createElement('button'); b.className = 'btn'; b.id = 'btn-cekin'; b.textContent = '📅 CEK IN HARIAN';
+    b.addEventListener('click', function () { sfx('klik'); jeda(false); bukaCekin(); }); $('layar-jeda').appendChild(b);
+  })();
+
   // ---------- kode simpanan: salin seluruh progres jadi teks, tempel di HP lain untuk memulihkan ----------
   var KODE_AWAL = 'EPIC1.', sedangPulih = false, BUKAN_PROGRES = /^niko-rpg-(grafik|setel|tata|musik|online)$/;
   function sidik(t) { var h = 5381, i; for (i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -14848,7 +14937,7 @@ $('btn-hindar').classList[(tunggang ? P.nosCd : P.hindarCd) > 0 ? 'add' : 'remov
     kotak.classList.toggle('sinema', tampak);
     if (tPetunjukSine > 0) tPetunjukSine -= dt;
     // saat sinematik tombolnya tinggal samar supaya tidak mengganggu rekaman
-    if (x) { x.style.display = status === 'MAIN' && !kol ? 'flex' : 'none'; x.style.opacity = tampak ? (tPetunjukSine > 0 ? 0.9 : 0.18) : 1; x.style.background = sinema ? '#b91c1c' : 'rgba(0,0,0,.5)'; }
+    if (x) { x.style.display = status === 'MAIN' && !kol && !petaBesar ? 'flex' : 'none'; x.style.opacity = tampak ? (tPetunjukSine > 0 ? 0.9 : 0.18) : 1; x.style.background = sinema ? '#b91c1c' : 'rgba(0,0,0,.5)'; }
     if (!hn) return;
     P.kebal = Math.max(P.kebal || 0, 0.5); P.racun = 0; P.bakar = 0;
     while (zona.length) lepasFx(zona.pop().mesh);
